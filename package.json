@@ -1,0 +1,63 @@
+{
+  "name": "humanchart",
+  "version": "1.0.0",
+  "description": "A private, local-first map of your people and their connections.",
+  "homepage": "file:///opt/HumanChart/README.md",
+  "desktopName": "humanchart.desktop",
+  "author": "HumanChart",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "desktop:dev": "concurrently -k \"vite --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && cross-env HUMAN_CHART_DEV=1 electron .\"",
+    "build": "tsc -b && vite build",
+    "start": "electron .",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "tsx --test tests/model.test.ts",
+    "test:ui": "playwright test",
+    "test:desktop": "xvfb-run -a node tests/desktop.mjs",
+    "test:package": "xvfb-run -a node tests/package.mjs",
+    "capture": "node scripts/capture.mjs",
+    "package:linux": "node node_modules/electron/install.js && npm run build && electron-builder --linux AppImage deb --publish never"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.2.8",
+    "@xyflow/react": "^12.10.0",
+    "lucide-react": "^0.468.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.0",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.2",
+    "cross-env": "^7.0.3",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.0.12",
+    "tsx": "^4.19.2",
+    "typescript": "~5.7.3",
+    "vite": "^6.1.0",
+    "wait-on": "^8.0.2"
+  },
+  "build": {
+    "appId": "app.humanchart.desktop",
+    "productName": "HumanChart",
+    "electronDist": "node_modules/electron/dist",
+    "directories": { "output": "release" },
+    "files": ["dist/**/*", "electron/**/*", "build/icon.png", "package.json"],
+    "extraFiles": ["README.md", "LICENSE", { "from": "docs/humanchart.png", "to": "docs/humanchart.png" }, { "from": "docs/groups.png", "to": "docs/groups.png" }],
+    "linux": {
+      "category": "Office",
+      "maintainer": "HumanChart contributors",
+      "syncDesktopName": true,
+      "icon": "build/icon.png",
+      "artifactName": "${productName}-${version}-${arch}.${ext}",
+      "desktop": { "entry": { "StartupWMClass": "humanchart", "Comment": "Map your people and their connections" } }
+    }
+  }
+}
